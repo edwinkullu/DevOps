@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-ingress
+  annotations:
+    kubernetes.io/ingress.class: nginx
+spec:
+  rules:
+  # The generic skeleton uses app1.example.com; this is overwritten per deployment.
+  - host: app1.example.com 
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            # Assumes the base service from k8s/services/service-template is called 'service-template'
+            name: service-template
+            port:
+              number: 8080

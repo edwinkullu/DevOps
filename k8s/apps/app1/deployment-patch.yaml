@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-template
+spec:
+  template:
+    spec:
+      # Binds the Pod to the Workload Identity ServiceAccount
+      serviceAccountName: app1-ksa
+      containers:
+      - name: application
+        # Automatically injects GCP Secret Manager secrets from the CSI volume into the container
+        volumeMounts:
+        - name: secrets-volume
+          mountPath: "/mnt/secrets"
+          readOnly: true
+      volumes:
+      - name: secrets-volume
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: "app-secrets"

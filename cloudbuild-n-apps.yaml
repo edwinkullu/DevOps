@@ -1,0 +1,58 @@
+steps:
+  # Step 1: Configure GKE Credentials
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'GKE Credentials'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        gcloud container clusters get-credentials "${_CLUSTER_NAME}" \
+          --region "${_LOCATION}" \
+          --project "${PROJECT_ID}"
+
+  # Step 2: Update Image Tags in the generic app namespace Kustomization
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'Patch Images'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        cd "k8s/apps/${_APP_NAME}"
+        # Inject the new image into the generic service template using kustomize
+        IMAGE_NAME="gcr.io/${PROJECT_ID}/${_APP_NAME}"
+        kustomize edit set image IMAGE_REPLACE_ME=${IMAGE_NAME}:${SHORT_SHA}
+
+  # Step 3: Dry Run (Validation for the specific app namespace)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'Dry Run'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        kubectl kustomize "k8s/apps/${_APP_NAME}" --dry-run=client
+
+  # Step 4: Apply Configuration to the strict isolated namespace
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'Deploy'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        kubectl apply -k "k8s/apps/${_APP_NAME}"
+
+  # Step 5: Verify Rollout for the specific service in its own namespace
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'Verify'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        kubectl rollout status deployment/service-template -n "${_APP_NAME}" --timeout=5m
+
+substitutions:
+  _CLUSTER_NAME: 'DEMOAPP-gke-cluster'
+  _LOCATION: 'us-central1'
+  _APP_NAME: 'app1' # Overridden dynamically via individual Cloud Build Triggers (e.g., app2, appN)
+
+options:
+  logging: CLOUD_LOGGING_ONLY

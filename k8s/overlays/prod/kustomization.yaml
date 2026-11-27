@@ -1,0 +1,28 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: demoapp-prod
+
+# Global naming prefix for all resources in this environment
+namePrefix: demoapp-
+
+# Global labels for all resources in this environment
+commonLabels:
+  env: prod
+  project: demoapp
+
+resources:
+  - namespace.yaml
+  # Add services here using k8s/services/SERVICE_NAME
+  # - ../../services/partner-portal
+  # - ../../services/n8n
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+components:
+  - ../../components/network-policy
+
+patches:
+  - path: replicas-patch.yaml
+  - path: resources-patch.yaml

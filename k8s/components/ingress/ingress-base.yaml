@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-ingress
+  annotations:
+    # FIX: Removed deprecated kubernetes.io/ingress.class annotation (deprecated since K8s 1.18)
+    ingress.gcp.kubernetes.io/pre-shared-cert: "DEMOAPP-ssl-cert"
+spec:
+  # FIX: Use spec.ingressClassName instead of the deprecated annotation
+  ingressClassName: gce
+  rules:
+    - host: PLACEHOLDER_HOST
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: app
+                port:
+                  number: 80

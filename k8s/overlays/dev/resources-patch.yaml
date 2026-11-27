@@ -1,0 +1,17 @@
+# FIX: Reduce resource requests/limits in dev to lower node cost.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: placeholder  # target selector in kustomization.yaml overrides this
+spec:
+  template:
+    spec:
+      containers:
+        - name: DEMOAPP
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

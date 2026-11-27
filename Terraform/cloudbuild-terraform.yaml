@@ -1,0 +1,20 @@
+steps:
+  # 1. Fetch terraform.tfvars from Private GCS Bucket
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    dir: 'Terraform/environments/prod'
+    args: ['gsutil', 'cp', 'gs://demoapp-bucket/terraform/config/tfvars', 'terraform.tfvars']
+
+  # 2. Terraform Init
+  - name: 'hashicorp/terraform:1.5'
+    dir: 'Terraform/environments/prod'
+    args: ['init']
+
+  # 3. Terraform Plan
+  - name: 'hashicorp/terraform:1.5'
+    dir: 'Terraform/environments/prod'
+    args: ['plan', '-out=tfplan']
+
+  # 4. Terraform Apply (on main branch)
+  - name: 'hashicorp/terraform:1.5'
+    dir: 'Terraform/environments/prod'
+    args: ['apply', '-auto-approve', 'tfplan']

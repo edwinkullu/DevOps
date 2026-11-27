@@ -1,0 +1,7 @@
+# FIX: Staging uses 1 replica per service — enough to test but not full HA cost.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: placeholder
+spec:
+  replicas: 1

@@ -1,0 +1,6 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: DEMOAPP-agents-api
+spec:
+  replicas: 2

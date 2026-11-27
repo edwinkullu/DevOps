@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-nginx
+  namespace: apps-prod
+  # This policy is deployed at the platform level for apps-prod.
+
+spec:
+  podSelector: {} # Applies to all pods in the target namespace
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          # Assumes the ingress controller is installed in the 'ingress-nginx' namespace
+          kubernetes.io/metadata.name: ingress-nginx
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: ingress-nginx
+          app.kubernetes.io/component: controller
+    # Ports must be defined specifically per application (usually 80 or 8080)
+    ports:
+    - protocol: TCP
+      port: 8080 

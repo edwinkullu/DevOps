@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: DEMOAPP
+  labels:
+    app.kubernetes.io/name: SERVICE_NAME_REPLACE_ME
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: SERVICE_NAME_REPLACE_ME
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: SERVICE_NAME_REPLACE_ME
+    spec:
+      containers:
+        - name: DEMOAPP
+          envFrom:
+            - configMapRef:
+                name: DEMOAPP-SERVICE_NAME_REPLACE_ME
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: DEMOAPP-SERVICE_NAME_REPLACE_ME
+  labels:
+    app.kubernetes.io/name: SERVICE_NAME_REPLACE_ME
+spec:
+  selector:
+    app.kubernetes.io/name: SERVICE_NAME_REPLACE_ME

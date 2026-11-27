@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: demoapp-dev
+
+# Global naming prefix for all resources in this environment
+namePrefix: demoapp-
+
+# Global labels for all resources in this environment
+commonLabels:
+  env: dev
+  project: demoapp
+
+resources:
+  - namespace.yaml
+
+components:
+  - ../../components/network-policy
+
+patches:
+  - path: replicas-patch.yaml
+  - path: resources-patch.yaml
